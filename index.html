@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Melaza Biofloc</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32; /* Verde Tilapia */
+            --secondary-color: #81c784;
+            --bg-color: #f1f8e9;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Para que el padding no rompa el ancho */
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        #resultado {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--primary-color);
+            border-radius: 4px;
+            display: none; /* Oculto por defecto */
+        }
+
+        .res-item {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .res-total {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 15px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora Biofloc</h1>
+    
+    <div class="input-group">
+        <label for="volumen">💧 Volumen del Estanque (Litros)</label>
+        <input type="number" id="volumen" placeholder="Ej: 10000">
+    </div>
+
+    <div class="input-group">
+        <label for="amonio">☣️ Concentración de Amonio Total (ppm)</label>
+        <input type="number" id="amonio" step="0.01" placeholder="Ej: 2.5">
+        <div class="hint">Introduce el valor medido con tu kit de agua.</div>
+    </div>
+
+    <div class="input-group">
+        <label for="carbono">🍬 % de Carbono en la Melaza</label>
+        <input type="number" id="carbono" value="35" placeholder="Ej: 35">
+        <div class="hint">La melaza suele tener entre 30% y 40% de carbono.</div>
+    </div>
+
+    <button onclick="calcularMelaza()">Calcular Melaza Requerida</button>
+
+    <div id="resultado">
+        <div class="res-item">Amonio Total en el sistema: <strong id="res-tan">0</strong> g</div>
+        <div class="res-item">Carbono puro requerido (Relación 6:1): <strong id="res-carbono">0</strong> g</div>
+        <div class="res-total">
+            Melaza a aplicar:<br>
+            <span id="res-melaza">0</span> gramos
+        </div>
+        <div class="hint" style="margin-top:10px">(= <span id="res-melaza-kg">0</span> kg)</div>
+    </div>
+
+    <div class="footer">
+        Cálculo basado en constante de Ebeling (6g C : 1g N-TAN)
+    </div>
+</div>
+
+<script>
+    function calcularMelaza() {
+        // 1. Obtener valores del DOM
+        const volumen = parseFloat(document.getElementById('volumen').value);
+        const amonio = parseFloat(document.getElementById('amonio').value);
+        const porcCarbono = parseFloat(document.getElementById('carbono').value);
+
+        // 2. Validaciones básicas
+        if (isNaN(volumen) || isNaN(amonio) || isNaN(porcCarbono)) {
+            alert("Por favor, rellena todos los campos con números válidos.");
+            return;
+        }
+
+        if (volumen <= 0 || porcCarbono <= 0) {
+            alert("El volumen y el % de carbono deben ser mayores a 0.");
+            return;
+        }
+
+        // 3. Lógica de Cálculo Biofloc
+        
+        // Paso A: Calcular cuántos GRAMOS de Amonio hay en todo el estanque
+        // Fórmula: (Litros * PPM) / 1000 = Gramos Totales
+        const totalAmonioGramos = (volumen * amonio) / 1000;
+
+        // Paso B: Calcular Carbono Requerido
+        // Regla: Se necesitan 6 gramos de Carbono para inmovilizar 1 gramo de Amonio (Ebeling)
+        const factorConversion = 6; 
+        const carbonoRequerido = totalAmonioGramos * factorConversion;
+
+        // Paso C: Calcular Melaza necesaria basada en su pureza de carbono
+        // Fórmula: CarbonoNecesario / (%Carbono / 100)
+        const melazaNecesaria = carbonoRequerido / (porcCarbono / 100);
+
+        // 4. Mostrar Resultados
+        document.getElementById('res-tan').innerText = totalAmonioGramos.toFixed(2);
+        document.getElementById('res-carbono').innerText = carbonoRequerido.toFixed(2);
+        document.getElementById('res-melaza').innerText = melazaNecesaria.toFixed(2);
+        document.getElementById('res-melaza-kg').innerText = (melazaNecesaria / 1000).toFixed(3);
+
+        // Hacer visible la caja de resultados
+        document.getElementById('resultado').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
